@@ -1,0 +1,158 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import TableOfContents from '@components/TableOfContents.astro';
+import ReadingProgress from '@components/ReadingProgress.astro';
+import RelatedArticles from '@components/RelatedArticles.astro';
+import AuthorCard from '@components/AuthorCard.astro';
+import FeedbackWidget from '@components/FeedbackWidget.astro';
+import ShareButtons from '@components/ShareButtons.astro';
+import AdSlot from '@components/AdSlot.astro';
+import NoticeBox from '@components/NoticeBox.astro';
+import { getCategoryBySlug } from '@data/categories';
+import { SITE } from '@data/site';
+import { formatDate } from '@utils/text';
+import { articleSchema, breadcrumbSchema } from '@utils/schema';
+import { absoluteUrl, categoryUrl } from '@utils/urls';
+
+interface Props {
+  guide: any;
+  headings: { depth: number; slug: string; text: string }[];
+  readingTime: number;
+  related: { slug: string; title: string; category: string; readingTime: number }[];
+}
+
+const { guide, headings, readingTime, related } = Astro.props;
+const data = guide.data;
+const category = getCategoryBySlug(data.category);
+const siteUrl = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
+const pageUrl = absoluteUrl(siteUrl, Astro.url.pathname);
+
+const breadcrumbs = [
+  { name: 'Home', href: '/' },
+  { name: category?.name || data.category, href: categoryUrl(data.category) },
+  { name: data.title, href: Astro.url.pathname },
+];
+
+const extraSchema = [
+  breadcrumbSchema(breadcrumbs.map((b) => ({ name: b.name, url: absoluteUrl(siteUrl, b.href) }))),
+  articleSchema({
+    title: data.title,
+    description: data.description,
+    url: pageUrl,
+    image: new URL(data.featuredImage || '/og/default-og.svg', siteUrl).toString(),
+    datePublished: data.published.toISOString(),
+    dateModified: data.updated.toISOString(),
+    authorName: data.author,
+    siteUrl,
+  }),
+];
+---
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  image={data.featuredImage}
+  canonical={data.canonical}
+  publishedTime={data.published.toISOString()}
+  modifiedTime={data.updated.toISOString()}
+  extraSchema={extraSchema}
+>
+  <ReadingProgress />
+  <div class="container">
+    <div class="article-shell">
+      <Sidebar activeCategory={data.category} />
+
+      <article class="article-content" data-pagefind-body>
+        <Breadcrumbs items={breadcrumbs} />
+
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+          <span class="badge badge-primary" data-pagefind-filter="category">{category?.name || data.category}</span>
+          <span class={`badge badge-${data.difficulty}`}>{data.difficulty}</span>
+          {data.os && <span class="badge">{data.os}</span>}
+        </div>
+
+        <h1>{data.title}</h1>
+
+        <div class="article-meta">
+          <span>By <a href="/authors/editorial-team/">{data.author}</a></span>
+          <span>·</span>
+          <span>Updated {formatDate(data.updated)}</span>
+          <span>·</span>
+          <span>{readingTime} min read</span>
+          {data.verifiedOsVersion && (
+            <>
+              <span>·</span>
+              <span>Verified: {data.verifiedOsVersion}</span>
+            </>
+          )}
+        </div>
+
+        <AdSlot position="after-intro" />
+
+        {data.quickAnswer && (
+          <div class="quick-answer-box">
+            <strong>Quick answer</strong>
+            <p style="margin:0;">{data.quickAnswer}</p>
+          </div>
+        )}
+
+        {(data.adminRights || data.risks) && (
+          <NoticeBox type={data.risks === 'high' ? 'warning' : 'info'} title="Before you begin">
+            <span style="font-size:0.94rem;">
+              Admin rights required: <strong>{data.adminRights ? 'Yes' : 'No'}</strong> ·
+              Risk level: <strong>{data.risks || 'low'}</strong>
+              {data.expectedResult ? ` · Expected result: ${data.expectedResult}` : ''}
+            </span>
+          </NoticeBox>
+        )}
+
+        <slot />
+
+        <AdSlot position="mid-article" />
+
+        {data.faq && data.faq.length > 0 && (
+          <section style="margin-top:2.25rem;">
+            <h2 id="faq">Frequently asked questions</h2>
+            {data.faq.map((item: { question: string; answer: string }) => (
+              <details class="faq-item">
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </section>
+        )}
+
+        {data.sources && data.sources.length > 0 && (
+          <section style="margin-top:2rem;">
+            <h2 id="sources">Official sources & references</h2>
+            <ul>
+              {data.sources.map((src: { label: string; url: string }) => (
+                <li>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer nofollow">{src.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <AdSlot position="before-faq" />
+        <ShareButtons title={data.title} url={pageUrl} />
+        <FeedbackWidget guideId={data.id} />
+
+        <AuthorCard
+          name={data.author}
+          role="Techora Editorial Team"
+          bio="Practical troubleshooting guides reviewed for accuracy, clarity, and beginner safety."
+          slug="editorial-team"
+        />
+      </article>
+
+      <aside class="sidebar-right" aria-label="Article table of contents and related guides">
+        <TableOfContents headings={headings} />
+        <RelatedArticles items={related} />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

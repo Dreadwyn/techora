@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@layouts/CategoryLayout.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { CATEGORIES } from '@data/categories';
+import { calculateReadingTime } from '@utils/reading-time';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const guides = (
+  await getCollection('guides', ({ data }) => data.status === 'published' && data.category === category.slug)
+).sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
+---
+<CategoryLayout
+  title={`${category.name} Guides`}
+  description={category.description}
+  categoryName={category.name}
+>
+  {guides.length > 0 ? (
+    <div class="grid-cards">
+      {guides.map((guide) => (
+        <ArticleCard
+          slug={guide.slug}
+          title={guide.data.title}
+          description={guide.data.description}
+          category={guide.data.category}
+          difficulty={guide.data.difficulty}
+          readingTime={calculateReadingTime(guide.body)}
+          updated={guide.data.updated}
+        />
+      ))}
+    </div>
+  ) : (
+    <div class="card">
+      <h2 style="font-size:1.15rem;margin-bottom:0.4rem;">Guides coming soon</h2>
+      <p class="muted" style="margin:0;">
+        We only publish verified instructions instead of filler pages. Explore our active
+        <a href="/category/windows/">Windows guides</a> while this category grows.
+      </p>
+    </div>
+  )}
+</CategoryLayout>

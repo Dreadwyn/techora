@@ -1,0 +1,16 @@
+{
+  "name": "Techora — Technology Knowledge Platform",
+  "short_name": "Techora",
+  "description": "Clear technology guides. Real solutions. No unnecessary complexity.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+---
+import { CATEGORIES } from '@data/categories';
+import { categoryUrl } from '@utils/urls';
+
+interface Props {
+  activeCategory?: string;
+}
+
+const { activeCategory } = Astro.props;
+---
+<aside class="sidebar-left" aria-label="Categories navigation">
+  <div class="toc-box">
+    <strong style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Categories</strong>
+    <ul class="toc-list">
+      {CATEGORIES.map((cat) => (
+        <li>
+          <a
+            href={categoryUrl(cat.slug)}
+            class={activeCategory === cat.slug ? 'active' : undefined}
+          >
+            {cat.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</aside>

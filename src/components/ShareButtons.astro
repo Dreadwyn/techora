@@ -1,0 +1,40 @@
+---
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+---
+<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:1.5rem;font-size:0.88rem;">
+  <span class="muted">Share:</span>
+  <a
+    class="btn-outline"
+    href={`https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+    target="_blank"
+    rel="noopener noreferrer nofollow"
+    style="padding:0.35rem 0.7rem;font-size:0.82rem;"
+  >
+    X / Twitter
+  </a>
+  <a
+    class="btn-outline"
+    href={`https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`}
+    target="_blank"
+    rel="noopener noreferrer nofollow"
+    style="padding:0.35rem 0.7rem;font-size:0.82rem;"
+  >
+    Reddit
+  </a>
+  <a
+    class="btn-outline"
+    href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`}
+    target="_blank"
+    rel="noopener noreferrer nofollow"
+    style="padding:0.35rem 0.7rem;font-size:0.82rem;"
+  >
+    Telegram
+  </a>
+</div>

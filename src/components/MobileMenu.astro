@@ -1,0 +1,11 @@
+---
+import { HEADER_NAV } from '@data/navigation';
+---
+<nav id="mobile-menu" class="mobile-menu" data-mobile-menu aria-label="Mobile navigation">
+  <ul class="footer-links">
+    {HEADER_NAV.map((item) => (
+      <li><a href={item.href}>{item.label}</a></li>
+    ))}
+    <li><a href="/search/">Search</a></li>
+  </ul>
+</nav>

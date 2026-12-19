@@ -1,0 +1,2 @@
+# Replace with your verified Google AdSense publisher ID after site approval:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

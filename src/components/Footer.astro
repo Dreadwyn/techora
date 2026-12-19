@@ -1,0 +1,41 @@
+---
+import { FOOTER_EDITORIAL_NAV, FOOTER_LEGAL_NAV } from '@data/navigation';
+import { SITE } from '@data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="/" class="brand" style="margin-bottom:0.65rem;">
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          <span>{SITE.name}</span>
+        </a>
+        <p class="muted" style="max-width:420px;margin:0;">{SITE.tagline}</p>
+      </div>
+
+      <div>
+        <h3 style="font-size:0.95rem;margin-bottom:0.65rem;">Editorial</h3>
+        <ul class="footer-links">
+          {FOOTER_EDITORIAL_NAV.map((link) => (
+            <li><a href={link.href} class="muted">{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="font-size:0.95rem;margin-bottom:0.65rem;">Legal & Privacy</h3>
+        <ul class="footer-links">
+          {FOOTER_LEGAL_NAV.map((link) => (
+            <li><a href={link.href} class="muted">{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {SITE.name}. All rights reserved.</span>
+      <span>Built for speed, clarity, and privacy.</span>
+    </div>
+  </div>
+</footer>

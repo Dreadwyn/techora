@@ -1,0 +1,12 @@
+---
+import StaticPageLayout from '@layouts/StaticPageLayout.astro';
+import { SITE } from '@data/site';
+---
+<StaticPageLayout
+  title="Corrections Policy"
+  description="How we handle factual errors, outdated steps, and reader corrections."
+  updated="December 19, 2026"
+>
+  <p>Software updates change menus and settings frequently. If you find an inaccurate step, broken link, or outdated command, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+  <p>Substantive fixes are reflected directly in the guide's <code>updated</code> date and changelog metadata.</p>
+</StaticPageLayout>

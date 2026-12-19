@@ -1,0 +1,20 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Search Guides',
+  description = 'Search all Techora computer guides, troubleshooting tutorials, and Windows fixes.',
+} = Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <div class="container section" style="max-width:860px;padding-bottom:4rem;">
+    <h1 style="font-size:2rem;margin-bottom:0.6rem;">Search Techora</h1>
+    <p class="muted" style="margin:0 0 1.5rem;">Find step-by-step solutions by keyword, error name, or category.</p>
+    <slot />
+  </div>
+</BaseLayout>

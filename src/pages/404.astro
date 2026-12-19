@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import SearchBox from '@components/SearchBox.astro';
+---
+<BaseLayout title="Page Not Found" description="The page you requested could not be found on Techora.">
+  <section class="hero" style="padding:5rem 0;">
+    <div class="container">
+      <span class="hero-eyebrow">Error 404</span>
+      <h1>We couldn't find that guide</h1>
+      <p>It may have been moved or renamed. Try searching for the problem you need to fix.</p>
+      <SearchBox />
+      <div style="margin-top:1.5rem;">
+        <a href="/" class="btn-outline">Return to homepage</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

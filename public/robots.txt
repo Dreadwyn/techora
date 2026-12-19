@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://techora.example/sitemap-index.xml

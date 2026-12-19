@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import StaticPageLayout from '@layouts/StaticPageLayout.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { calculateReadingTime } from '@utils/reading-time';
+
+export async function getStaticPaths() {
+  const authors = await getCollection('authors');
+  return authors.map((author) => ({
+    params: { slug: author.slug },
+    props: { author },
+  }));
+}
+
+const { author } = Astro.props;
+const { Content } = await author.render();
+const guides = await getCollection('guides', ({ data }) => data.status === 'published' && data.author === author.data.name);
+---
+<StaticPageLayout title={author.data.name} description={author.data.bio}>
+  <p class="muted" style="margin-top:-0.5rem;">{author.data.role}</p>
+  <Content />
+  <h2>Published guides ({guides.length})</h2>
+  <div class="grid-cards" style="margin-top:1rem;">
+    {guides.map((guide) => (
+      <ArticleCard
+        slug={guide.slug}
+        title={guide.data.title}
+        description={guide.data.description}
+        category={guide.data.category}
+        difficulty={guide.data.difficulty}
+        readingTime={calculateReadingTime(guide.body)}
+        updated={guide.data.updated}
+      />
+    ))}
+  </div>
+</StaticPageLayout>

@@ -1,0 +1,19 @@
+---
+import StaticPageLayout from '@layouts/StaticPageLayout.astro';
+import { SITE } from '@data/site';
+---
+<StaticPageLayout
+  title="Contact Us"
+  description="Get in touch with the Techora editorial team for corrections, feedback, or general inquiries."
+  updated="December 19, 2026"
+>
+  <p>
+    Have feedback on a guide, spotted an outdated Windows screenshot or step, or want to suggest a troubleshooting topic? Reach us directly by email:
+  </p>
+  <p>
+    <strong>Email:</strong> <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+  </p>
+  <p class="muted">
+    Please include the URL of the guide and your operating system version when reporting a technical issue or correction.
+  </p>
+</StaticPageLayout>

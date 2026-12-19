@@ -1,0 +1,28 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+{filtered.length > 0 && (
+  <details class="toc-box" open>
+    <summary style="font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;cursor:pointer;">
+      On this page
+    </summary>
+    <ul class="toc-list">
+      {filtered.map((h) => (
+        <li style={h.depth === 3 ? 'padding-left:0.85rem;' : undefined}>
+          <a href={`#${h.slug}`}>{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}

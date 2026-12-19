@@ -1,0 +1,33 @@
+---
+import SearchLayout from '@layouts/SearchLayout.astro';
+---
+<SearchLayout>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <div id="search"></div>
+  <noscript>
+    <p class="muted">JavaScript is required for instant Pagefind search. You can browse guides directly by category from the navigation menu.</p>
+  </noscript>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (typeof PagefindUI === 'undefined') {
+        var el = document.getElementById('search');
+        if (el) {
+          el.textContent = 'Search index is generated during production build (npm run build).';
+        }
+        return;
+      }
+      var ui = new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        resetStyles: false,
+      });
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('q');
+      if (q) {
+        ui.triggerSearch(q);
+      }
+    });
+  </script>
+</SearchLayout>

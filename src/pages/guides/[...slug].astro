@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { calculateReadingTime } from '@utils/reading-time';
+import { SETTINGS } from '@data/settings';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides', ({ data }) => data.status === 'published');
+  return guides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide, allGuides: guides },
+  }));
+}
+
+const { guide, allGuides } = Astro.props;
+const { Content, headings } = await guide.render();
+const readingTime = calculateReadingTime(guide.body);
+
+const relatedPool = allGuides.filter((g) => g.slug !== guide.slug);
+const explicit = guide.data.relatedGuides
+  .map((s) => relatedPool.find((g) => g.slug === s))
+  .filter(Boolean);
+const sameCat = relatedPool.filter(
+  (g) => g.data.category === guide.data.category && !explicit.some((e) => e?.slug === g.slug)
+);
+const related = [...explicit, ...sameCat]
+  .slice(0, SETTINGS.maxRelatedArticles)
+  .map((g) => ({
+    slug: g!.slug,
+    title: g!.data.title,
+    category: g!.data.category,
+    readingTime: calculateReadingTime(g!.body),
+  }));
+---
+<ArticleLayout guide={guide} headings={headings} readingTime={readingTime} related={related}>
+  <Content />
+</ArticleLayout>

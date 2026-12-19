@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="220" viewBox="0 0 800 220" role="img" aria-label="Windows safe disk cleanup priorities">
+  <rect width="800" height="220" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="36" y="42" font-size="16" font-weight="700" fill="#172033">Safe Disk Cleanup Priority Order (Drive C:)</text>
+    <rect x="36" y="64" width="728" height="32" rx="8" fill="#E2E8F0"/>
+    <rect x="36" y="64" width="240" height="32" rx="8" fill="#2563EB"/>
+    <rect x="280" y="64" width="180" height="32" rx="8" fill="#0D9488"/>
+    <rect x="464" y="64" width="150" height="32" rx="8" fill="#16A34A"/>
+    <rect x="618" y="64" width="146" height="32" rx="8" fill="#D97706"/>
+    <text x="156" y="85" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Temp &amp; Update Cache</text>
+    <text x="370" y="85" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Downloads &amp; Bin</text>
+    <text x="539" y="85" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Browser Cache</text>
+    <text x="691" y="85" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Old Apps</text>
+    <text x="36" y="136" font-size="13" fill="#172033">• Always start with built-in Storage Sense and Disk Cleanup before touching system folders.</text>
+    <text x="36" y="162" font-size="13" fill="#172033">• Keep at least 15–20% free space on SSDs for stable Windows Updates and wear leveling.</text>
+    <text x="36" y="188" font-size="13" fill="#64748B">• Never delete files inside C:\Windows\System32 or WinSxS manually.</text>
+  </g>
+</svg>

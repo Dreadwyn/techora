@@ -1,0 +1,17 @@
+---
+import StaticPageLayout from '@layouts/StaticPageLayout.astro';
+import { SITE } from '@data/site';
+---
+<StaticPageLayout
+  title="Privacy Policy"
+  description="How Techora handles local preferences, analytics, advertising technologies, and visitor privacy."
+  updated="December 19, 2026"
+>
+  <p>Techora is designed as a privacy-conscious static website. We do not require accounts, passwords, or personal profiles to read our guides.</p>
+  <h2>Local Storage</h2>
+  <p>We store minimal non-personal preferences in your browser (such as light/dark theme choice, cookie consent status, and whether you already voted on a guide's helpfulness widget).</p>
+  <h2>Analytics & Advertising</h2>
+  <p>When enabled, Google Analytics 4 helps us understand which guides are most useful, and Google AdSense may serve contextual or personalized ads according to your region's consent settings. You can control cookies directly in your browser settings.</p>
+  <h2>Contact</h2>
+  <p>Privacy questions can be sent to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+</StaticPageLayout>

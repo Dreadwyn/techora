@@ -1,0 +1,19 @@
+---
+interface Props {
+  guideId: string;
+}
+
+const { guideId } = Astro.props;
+---
+<section class="feedback-card" data-feedback-widget data-guide-id={guideId} aria-label="Guide feedback">
+  <div>
+    <strong>Was this guide helpful?</strong>
+    <div class="muted" style="font-size:0.88rem;" data-feedback-status>
+      Your feedback helps us improve future updates.
+    </div>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <button type="button" class="btn-outline" data-feedback-vote="yes">Yes</button>
+    <button type="button" class="btn-outline" data-feedback-vote="no">No</button>
+  </div>
+</section>

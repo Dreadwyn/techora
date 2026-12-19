@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import SearchBox from '@components/SearchBox.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { CATEGORIES } from '@data/categories';
+import { SITE } from '@data/site';
+import { categoryUrl } from '@utils/urls';
+import { calculateReadingTime } from '@utils/reading-time';
+
+const allGuides = (await getCollection('guides', ({ data }) => data.status === 'published' && data.locale === 'en'))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
+
+const popularGuides = allGuides.filter((g) => g.data.popular).slice(0, 4);
+const latestGuides = allGuides.slice(0, 6);
+---
+<BaseLayout
+  title="Techora — Clear Technology Guides & Real Solutions"
+  description={SITE.tagline}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="hero-eyebrow">{SITE.subtitle}</span>
+      <h1>Clear technology guides. Real solutions.</h1>
+      <p>
+        Practical step-by-step computer instructions, error fixes, and Windows troubleshooting written without unnecessary complexity.
+      </p>
+      <SearchBox />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Explore categories</h2>
+        <span class="muted" style="font-size:0.9rem;">Windows is our primary focus</span>
+      </div>
+      <div class="grid-categories">
+        {CATEGORIES.map((cat) => (
+          <a
+            href={categoryUrl(cat.slug)}
+            class={`card category-card ${cat.primary ? 'primary' : ''}`}
+          >
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:1.05rem;">{cat.name}</strong>
+              {cat.primary && <span class="badge badge-primary">Primary</span>}
+            </div>
+            <p class="muted" style="font-size:0.9rem;margin:0;">{cat.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Popular guides</h2>
+        <a href="/category/windows/" style="font-size:0.92rem;font-weight:600;">Browse Windows →</a>
+      </div>
+      <div class="grid-cards">
+        {popularGuides.map((guide) => (
+          <ArticleCard
+            slug={guide.slug}
+            title={guide.data.title}
+            description={guide.data.description}
+            category={guide.data.category}
+            difficulty={guide.data.difficulty}
+            readingTime={calculateReadingTime(guide.body)}
+            updated={guide.data.updated}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Latest publications</h2>
+        <a href="/rss.xml" style="font-size:0.92rem;">RSS Feed</a>
+      </div>
+      <div class="grid-cards">
+        {latestGuides.map((guide) => (
+          <ArticleCard
+            slug={guide.slug}
+            title={guide.data.title}
+            description={guide.data.description}
+            category={guide.data.category}
+            difficulty={guide.data.difficulty}
+            readingTime={calculateReadingTime(guide.body)}
+            updated={guide.data.updated}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="card" style="padding:2rem;background:linear-gradient(135deg,var(--accent-soft),var(--surface) 60%);">
+        <h2 style="margin-bottom:0.5rem;">Editorial standards first</h2>
+        <p class="muted" style="max-width:700px;margin:0 0 1rem;">
+          Every guide leads with a quick answer, discloses whether administrator rights are required, highlights real risks, and cites official vendor documentation. We favor 30 deeply verified instructions over hundreds of shallow pages.
+        </p>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <a href="/editorial-policy/" class="btn-primary">Read editorial policy</a>
+          <a href="/about/" class="btn-outline">About Techora</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

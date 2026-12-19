@@ -1,0 +1,23 @@
+---
+import { SETTINGS } from '@data/settings';
+
+interface Props {
+  placeholder?: string;
+  initialQuery?: string;
+}
+
+const { placeholder = SETTINGS.searchPlaceholder, initialQuery = '' } = Astro.props;
+---
+<form action="/search/" method="get" class="search-form" role="search" data-search-form>
+  <label for="site-search-input" class="sr-only">Search Techora guides</label>
+  <input
+    id="site-search-input"
+    type="search"
+    name="q"
+    class="search-input"
+    placeholder={placeholder}
+    value={initialQuery}
+    autocomplete="off"
+  />
+  <button type="submit" class="btn-primary">Search</button>
+</form>
