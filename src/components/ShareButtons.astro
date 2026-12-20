@@ -4,12 +4,14 @@ interface Props {
   url: string;
 }
 
+import { getLocale, t } from '@utils/i18n';
 const { title, url } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
 const encodedUrl = encodeURIComponent(url);
 const encodedTitle = encodeURIComponent(title);
 ---
 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:1.5rem;font-size:0.88rem;">
-  <span class="muted">Share:</span>
+  <span class="muted">{t(locale, 'share')}</span>
   <a
     class="btn-outline"
     href={`https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}

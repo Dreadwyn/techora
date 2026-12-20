@@ -1,6 +1,7 @@
 ---
 import { CATEGORIES } from '@data/categories';
-import { categoryUrl } from '@utils/urls';
+import { categoryHref } from '@utils/urls';
+import { getLocale, t } from '@utils/i18n';
 import CategoryIcon from './CategoryIcon.astro';
 
 interface Props {
@@ -8,20 +9,21 @@ interface Props {
 }
 
 const { activeCategory } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
 ---
-<aside class="sidebar-left" aria-label="Categories navigation">
+<aside class="sidebar-left" aria-label={t(locale, 'categoriesNav')}>
   <div class="toc-box">
-    <strong class="toc-heading">Categories</strong>
+    <strong class="toc-heading">{t(locale, 'categories')}</strong>
     <ul class="toc-list">
       {CATEGORIES.map((cat) => (
         <li>
           <a
-            href={categoryUrl(cat.slug)}
+            href={categoryHref(cat.slug, locale)}
             class={activeCategory === cat.slug ? 'active' : undefined}
           >
             <span style="display:inline-flex;align-items:center;gap:0.5rem;">
               <CategoryIcon name={cat.icon} size={14} />
-              <span>{cat.name}</span>
+              <span>{locale === 'ru' ? cat.nameRu : cat.name}</span>
             </span>
           </a>
         </li>

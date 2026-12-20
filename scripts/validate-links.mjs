@@ -33,6 +33,15 @@ for (const file of files) {
     }
   }
 
+  // Check /ru/guides/... links (RU files are stored as "<slug>-ru")
+  for (const m of content.matchAll(/\(\/ru\/guides\/([^)#?]+)\)/g)) {
+    const slug = m[1].replace(/\/$/, '');
+    if (!validGuideSlugs.has(`${slug}-ru`)) {
+      console.error(`[ERROR] Broken internal RU guide link in ${rel}: /ru/guides/${slug}/`);
+      errors++;
+    }
+  }
+
   // Check /images/... assets exist
   for (const m of content.matchAll(/!\[[^\]]*\]\((\/images\/[^)]+)\)/g)) {
     const assetPath = path.join(PUBLIC_DIR, m[1]);

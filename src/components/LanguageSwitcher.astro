@@ -1,14 +1,19 @@
 ---
 import { languageLinks } from '@data/lang';
+import { t } from '@utils/i18n';
 
 interface Props {
   class?: string;
+  alternates?: { en?: string; ru?: string };
 }
 
-const { class: className = '' } = Astro.props;
-const { isRu, en, ru } = languageLinks(Astro.url.pathname);
+const { class: className = '', alternates } = Astro.props;
+const base = languageLinks(Astro.url.pathname);
+const isRu = base.isRu;
+const en = alternates ? alternates.en ?? '/' : base.en;
+const ru = alternates ? alternates.ru ?? '/ru/' : base.ru;
 ---
-<div class:list={['lang-switch', className]} role="group" aria-label={isRu ? 'Язык' : 'Language'}>
+<div class:list={['lang-switch', className]} role="group" aria-label={t(isRu ? 'ru' : 'en', 'language')}>
   <a href={en} hreflang="en" lang="en" aria-current={!isRu ? 'true' : undefined} title="English">EN</a>
   <a href={ru} hreflang="ru" lang="ru" aria-current={isRu ? 'true' : undefined} title="Русский">RU</a>
 </div>

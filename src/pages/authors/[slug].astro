@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 
 const { author } = Astro.props;
 const { Content } = await author.render();
-const guides = await getCollection('guides', ({ data }) => data.status === 'published' && data.author === author.data.name);
+const guides = await getCollection('guides', ({ data }) => data.status === 'published' && data.locale === 'en' && data.author === author.data.name);
 ---
 <StaticPageLayout title={author.data.name} description={author.data.bio}>
   <p class="muted" style="margin-top:-0.5rem;">{author.data.role}</p>

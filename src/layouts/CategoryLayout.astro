@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { getLocale, t } from '@utils/i18n';
 
 interface Props {
   title: string;
@@ -9,10 +10,11 @@ interface Props {
 }
 
 const { title, description, categoryName } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
 ---
 <BaseLayout title={title} description={description}>
   <div class="container section" style="padding-bottom:3.5rem;">
-    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: categoryName, href: Astro.url.pathname }]} />
+    <Breadcrumbs items={[{ name: t(locale, 'home'), href: locale === 'ru' ? '/ru/' : '/' }, { name: categoryName, href: Astro.url.pathname }]} />
     <h1 style="font-size:clamp(1.85rem,3vw,2.5rem);margin-bottom:0.65rem;">{title}</h1>
     <p class="muted" style="max-width:680px;margin:0 0 2rem;font-size:1.05rem;">{description}</p>
     <slot />

@@ -1,5 +1,7 @@
 ---
-import { guideUrl } from '@utils/urls';
+import { guideHref } from '@utils/urls';
+import { getLocale, t } from '@utils/i18n';
+import { getCategoryBySlug } from '@data/categories';
 
 interface Item {
   slug: string;
@@ -13,17 +15,18 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
 ---
 {items.length > 0 && (
   <div class="toc-box" style="margin-top:var(--space-4);">
-    <strong class="toc-heading">Related guides</strong>
+    <strong class="toc-heading">{t(locale, 'relatedGuides')}</strong>
     <ul class="toc-list" style="margin-top:var(--space-3);gap:var(--space-2);">
       {items.map((item) => (
         <li>
-          <a href={guideUrl(item.slug)} style="display:grid;gap:2px;line-height:1.35;">
+          <a href={guideHref(item.slug, locale)} style="display:grid;gap:2px;line-height:1.35;">
             <span>{item.title}</span>
             <span class="subtle tabular" style="font-size:0.74rem;font-family:var(--font-mono);">
-              {item.category} · {item.readingTime} min
+              {locale === 'ru' ? (getCategoryBySlug(item.category)?.nameRu ?? item.category) : item.category} · {item.readingTime} {t(locale, 'minShort')}
             </span>
           </a>
         </li>

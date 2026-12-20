@@ -3,7 +3,7 @@ import { SITE } from '@data/site';
 
 export async function GET(context) {
   const site = (context.site?.toString() || SITE.url).replace(/\/$/, '');
-  const guides = (await getCollection('guides', ({ data }) => data.status === 'published'))
+  const guides = (await getCollection('guides', ({ data }) => data.status === 'published' && data.locale === 'en'))
     .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
 
   const items = guides

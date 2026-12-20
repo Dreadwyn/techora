@@ -1,10 +1,14 @@
-<div class="cookie-banner" data-cookie-banner role="dialog" aria-label="Privacy and cookie preferences">
+---
+import { getLocale, t } from '@utils/i18n';
+const locale = getLocale(Astro.url.pathname);
+---
+<div class="cookie-banner" data-cookie-banner role="dialog" aria-label={t(locale, 'cookieAria')}>
   <p style="margin:0 0 0.75rem;font-size:0.9rem;">
-    Techora uses essential storage for theme preferences and optional cookies for analytics/ads once enabled.
-    See our <a href="/cookie-policy/">Cookie Policy</a>.
+    {t(locale, 'cookieText')}
+    <a href="/cookie-policy/">{t(locale, 'cookiePolicy')}</a>.
   </p>
   <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-    <button type="button" class="btn-primary" data-consent-choice="accepted">Accept</button>
-    <button type="button" class="btn-outline" data-consent-choice="essential">Essential only</button>
+    <button type="button" class="btn-primary" data-consent-choice="accepted">{t(locale, 'accept')}</button>
+    <button type="button" class="btn-outline" data-consent-choice="essential">{t(locale, 'essentialOnly')}</button>
   </div>
 </div>

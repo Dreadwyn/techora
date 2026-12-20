@@ -4,18 +4,24 @@ import { SITE } from '@data/site';
 import MobileMenu from './MobileMenu.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { localizedHref } from '@data/lang';
+import { getLocale, t } from '@utils/i18n';
 
+interface Props {
+  alternates?: { en?: string; ru?: string };
+}
+const { alternates } = Astro.props;
 const currentPath = Astro.url.pathname;
-const isRu = currentPath.startsWith('/ru/');
+const locale = getLocale(currentPath);
+const isRu = locale === 'ru';
 ---
 <header class="site-header">
   <div class="container header-inner">
-    <a href={isRu ? "/ru/" : "/"} class="brand" aria-label={`${SITE.name} home`}>
+    <a href={isRu ? "/ru/" : "/"} class="brand" aria-label={`${SITE.name} ${t(locale, 'home')}`}>
       <img src="/favicon.svg" alt="" width="24" height="24" />
       <span>{SITE.name}</span>
     </a>
 
-    <nav class="header-nav" aria-label={isRu ? "Основная навигация" : "Main navigation"}>
+    <nav class="header-nav" aria-label={t(locale, 'mainNav')}>
       {HEADER_NAV.map((item) => (
         <a
           href={localizedHref(item.href, isRu)}
@@ -27,8 +33,8 @@ const isRu = currentPath.startsWith('/ru/');
     </nav>
 
     <div class="header-actions">
-      <LanguageSwitcher />
-      <a href={isRu ? "/ru/search/" : "/search/"} class="icon-btn" aria-label={isRu ? "Поиск инструкций" : "Search guides (shortcut /)"} title={isRu ? "Поиск" : "Search"}>
+      <LanguageSwitcher alternates={alternates} />
+      <a href={isRu ? "/ru/search/" : "/search/"} class="icon-btn" aria-label={t(locale, 'searchAria')} title={t(locale, 'search')}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.35-4.35" />
@@ -39,9 +45,9 @@ const isRu = currentPath.startsWith('/ru/');
         type="button"
         class="icon-btn"
         data-theme-toggle
-        aria-label="Toggle color theme"
+        aria-label={t(locale, 'toggleTheme')}
         aria-pressed="false"
-        title="Toggle theme"
+        title={t(locale, 'toggleTheme')}
       >
         <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
@@ -56,7 +62,7 @@ const isRu = currentPath.startsWith('/ru/');
         type="button"
         class="icon-btn mobile-toggle"
         data-mobile-menu-toggle
-        aria-label="Open menu"
+        aria-label={t(locale, 'openMenu')}
         aria-expanded="false"
         aria-controls="mobile-menu"
       >
@@ -67,4 +73,4 @@ const isRu = currentPath.startsWith('/ru/');
     </div>
   </div>
 </header>
-<MobileMenu />
+<MobileMenu alternates={alternates} />

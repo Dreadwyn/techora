@@ -14,24 +14,29 @@ import { getCategoryBySlug } from '@data/categories';
 import { SITE } from '@data/site';
 import { formatDate } from '@utils/text';
 import { articleSchema, breadcrumbSchema } from '@utils/schema';
-import { absoluteUrl, categoryUrl } from '@utils/urls';
+import { absoluteUrl, categoryHref } from '@utils/urls';
+import { getLocale, t } from '@utils/i18n';
 
 interface Props {
   guide: any;
   headings: { depth: number; slug: string; text: string }[];
   readingTime: number;
   related: { slug: string; title: string; category: string; readingTime: number }[];
+  alternates?: { en?: string; ru?: string };
 }
 
-const { guide, headings, readingTime, related } = Astro.props;
+const { guide, headings, readingTime, related, alternates } = Astro.props;
 const data = guide.data;
+const locale = getLocale(Astro.url.pathname);
+const isRu = locale === 'ru';
+const dateLocale = isRu ? 'ru-RU' : 'en-US';
 const category = getCategoryBySlug(data.category);
 const siteUrl = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const pageUrl = absoluteUrl(siteUrl, Astro.url.pathname);
 
 const breadcrumbs = [
-  { name: 'Home', href: '/' },
-  { name: category?.name || data.category, href: categoryUrl(data.category) },
+  { name: t(locale, 'home'), href: isRu ? '/ru/' : '/' },
+  { name: (isRu ? category?.nameRu : category?.name) || data.category, href: categoryHref(data.category, locale) },
   { name: data.title, href: Astro.url.pathname },
 ];
 
@@ -58,6 +63,7 @@ const extraSchema = [
   publishedTime={data.published.toISOString()}
   modifiedTime={data.updated.toISOString()}
   extraSchema={extraSchema}
+  alternates={alternates}
 >
   <ReadingProgress />
   <div class="container">
@@ -69,23 +75,23 @@ const extraSchema = [
 
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
           {data.id && <span class="subtag">{data.id}</span>}
-          <span class="badge badge-primary" data-pagefind-filter="category">{category?.name || data.category}</span>
-          <span class={`badge badge-${data.difficulty}`}>{data.difficulty}</span>
+          <span class="badge badge-primary" data-pagefind-filter="category">{(isRu ? category?.nameRu : category?.name) || data.category}</span>
+          <span class={`badge badge-${data.difficulty}`}>{t(locale, `diff_${data.difficulty}`)}</span>
           {data.os && <span class="badge">{data.os}</span>}
         </div>
 
         <h1>{data.title}</h1>
 
         <div class="article-meta">
-          <span>By <a href="/authors/editorial-team/">{data.author}</a></span>
+          <span>{t(locale, 'by')} <a href="/authors/editorial-team/">{isRu && data.author === 'Editorial Team' ? 'Редакция Techora' : data.author}</a></span>
           <span aria-hidden="true">·</span>
-          <span>Updated {formatDate(data.updated)}</span>
+          <span>{t(locale, 'updated')} {formatDate(data.updated, dateLocale)}</span>
           <span aria-hidden="true">·</span>
-          <span>{readingTime} min read</span>
+          <span>{readingTime} {t(locale, 'minRead')}</span>
           {data.verifiedOsVersion && (
             <>
               <span aria-hidden="true">·</span>
-              <span style="color:var(--secondary);">Verified: {data.verifiedOsVersion}</span>
+              <span style="color:var(--secondary);">{t(locale, 'verified')}: {data.verifiedOsVersion}</span>
             </>
           )}
         </div>
@@ -94,32 +100,32 @@ const extraSchema = [
 
         {data.quickAnswer && (
           <div class="quick-answer-box">
-            <strong>Quick answer</strong>
+            <strong>{t(locale, 'quickAnswer')}</strong>
             <p style="margin:0;">{data.quickAnswer}</p>
           </div>
         )}
 
         {(data.adminRights !== undefined || data.risks || data.expectedResult) && (
-          <div class="preflight-grid" aria-label="Before you begin specifications">
+          <div class="preflight-grid" aria-label={t(locale, 'preflight')}>
             <div class="preflight-item">
-              <span class="preflight-label">Administrator rights</span>
-              <span class="preflight-value">{data.adminRights ? 'Required' : 'Not required'}</span>
+              <span class="preflight-label">{t(locale, 'adminRights')}</span>
+              <span class="preflight-value">{data.adminRights ? t(locale, 'required') : t(locale, 'notRequired')}</span>
             </div>
             <div class="preflight-item">
-              <span class="preflight-label">Risk level</span>
+              <span class="preflight-label">{t(locale, 'riskLevel')}</span>
               <span class="preflight-value" style={`text-transform:capitalize;color:${data.risks === 'high' ? 'var(--error)' : data.risks === 'medium' ? 'var(--warning)' : 'var(--success)'};`}>
-                {data.risks || 'low'}
+                {t(locale, `risk_${data.risks || 'low'}`)}
               </span>
             </div>
             <div class="preflight-item">
-              <span class="preflight-label">Target OS</span>
+              <span class="preflight-label">{t(locale, 'targetOs')}</span>
               <span class="preflight-value">{data.verifiedOsVersion || data.os || 'Windows 10/11'}</span>
             </div>
           </div>
         )}
 
         {data.expectedResult && (
-          <NoticeBox type={data.risks === 'high' ? 'warning' : 'info'} title="Expected result">
+          <NoticeBox type={data.risks === 'high' ? 'warning' : 'info'} title={t(locale, 'expectedResult')}>
             <span style="font-size:0.92rem;">{data.expectedResult}</span>
           </NoticeBox>
         )}
@@ -130,7 +136,7 @@ const extraSchema = [
 
         {data.faq && data.faq.length > 0 && (
           <section style="margin-top:2.5rem;">
-            <h2 id="faq">Frequently asked questions</h2>
+            <h2 id="faq">{t(locale, 'faq')}</h2>
             {data.faq.map((item: { question: string; answer: string }) => (
               <details class="faq-item">
                 <summary>{item.question}</summary>
@@ -142,7 +148,7 @@ const extraSchema = [
 
         {data.sources && data.sources.length > 0 && (
           <section style="margin-top:2rem;">
-            <h2 id="sources">Official sources and references</h2>
+            <h2 id="sources">{t(locale, 'sources')}</h2>
             <ul>
               {data.sources.map((src: { label: string; url: string }) => (
                 <li>
@@ -158,14 +164,14 @@ const extraSchema = [
         <FeedbackWidget guideId={data.id} />
 
         <AuthorCard
-          name={data.author}
-          role="Techora Editorial Team"
-          bio="Practical troubleshooting guides reviewed for accuracy, clarity, and beginner safety."
+          name={isRu && data.author === 'Editorial Team' ? 'Редакция Techora' : data.author}
+          role={t(locale, 'authorRole')}
+          bio={t(locale, 'authorBio')}
           slug="editorial-team"
         />
       </article>
 
-      <aside class="sidebar-right" aria-label="Article table of contents and related guides">
+      <aside class="sidebar-right" aria-label={t(locale, 'sidebarAria')}>
         <TableOfContents headings={headings} />
         <RelatedArticles items={related} />
       </aside>

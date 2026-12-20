@@ -1,5 +1,5 @@
 // Страницы, у которых есть русская версия (/ru/...).
-const RU_PREFIXES = ['/category/', '/guides/', '/search'];
+const RU_PREFIXES = ['/category/', '/search', '/rss.xml'];
 
 export function normalize(path: string): string {
   return path.startsWith('/') ? path : `/${path}`;

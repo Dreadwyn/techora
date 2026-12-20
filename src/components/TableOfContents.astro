@@ -9,13 +9,15 @@ interface Props {
   headings: Heading[];
 }
 
+import { getLocale, t } from '@utils/i18n';
 const { headings } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
 const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 {filtered.length > 0 && (
   <details class="toc-box" open>
     <summary class="toc-heading" style="cursor:pointer;list-style:none;">
-      On this page
+      {t(locale, 'onThisPage')}
     </summary>
     <ul class="toc-list">
       {filtered.map((h) => (

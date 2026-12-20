@@ -1,5 +1,39 @@
 ---
-import {getCollection} from 'astro:content'; import ArticleLayout from '@layouts/ArticleLayout.astro'; import {calculateReadingTime} from '@utils/reading-time'; import {SETTINGS} from '@data/settings';
-export async function getStaticPaths(){const guides=await getCollection('guides',({data})=>data.status==='published'&&data.locale==='ru');return guides.map(guide=>({params:{slug:guide.slug},props:{guide,allGuides:guides}}));} const {guide,allGuides}=Astro.props; const {Content,headings}=await guide.render(); const readingTime=calculateReadingTime(guide.body); const related=allGuides.filter(g=>g.slug!==guide.slug&&g.data.category===guide.data.category).slice(0,SETTINGS.maxRelatedArticles).map(g=>({slug:`ru/${g.slug}`,title:g.data.title,category:g.data.category,readingTime:calculateReadingTime(g.body)}));
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { calculateReadingTime } from '@utils/reading-time';
+import { guideAlternates, publicSlug } from '@utils/urls';
+import { SETTINGS } from '@data/settings';
+
+export async function getStaticPaths() {
+  const everything = await getCollection('guides', ({ data }) => data.status === 'published');
+  const guides = everything.filter((g) => g.data.locale === 'ru');
+  return guides.map((guide) => ({
+    params: { slug: publicSlug(guide.slug) },
+    props: { guide, allGuides: guides, alternates: guideAlternates(guide, everything) },
+  }));
+}
+
+const { guide, allGuides, alternates } = Astro.props;
+const { Content, headings } = await guide.render();
+const readingTime = calculateReadingTime(guide.body);
+
+const relatedPool = allGuides.filter((g) => g.slug !== guide.slug);
+const explicit = guide.data.relatedGuides
+  .map((s) => relatedPool.find((g) => g.slug === s))
+  .filter(Boolean);
+const sameCat = relatedPool.filter(
+  (g) => g.data.category === guide.data.category && !explicit.some((e) => e?.slug === g.slug)
+);
+const related = [...explicit, ...sameCat]
+  .slice(0, SETTINGS.maxRelatedArticles)
+  .map((g) => ({
+    slug: g!.slug,
+    title: g!.data.title,
+    category: g!.data.category,
+    readingTime: calculateReadingTime(g!.body),
+  }));
 ---
-<ArticleLayout guide={guide} headings={headings} readingTime={readingTime} related={related}><Content/></ArticleLayout>
+<ArticleLayout guide={guide} headings={headings} readingTime={readingTime} related={related} alternates={alternates}>
+  <Content />
+</ArticleLayout>

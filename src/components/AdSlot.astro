@@ -5,7 +5,9 @@ interface Props {
   position: AdSlotPosition;
 }
 
+import { getLocale } from '@utils/i18n';
 const { position } = Astro.props;
+const adLabel = getLocale(Astro.url.pathname) === 'ru' ? 'Реклама' : 'Advertisement';
 const slot = ADS_CONFIG.slots[position];
 ---
 {ADS_CONFIG.enabled && ADS_CONFIG.client ? (
@@ -13,9 +15,9 @@ const slot = ADS_CONFIG.slots[position];
     class="ad-slot"
     style={`min-height:${slot.minHeightPx}px;`}
     data-ad-position={position}
-    aria-label={slot.label}
+    aria-label={adLabel}
   >
-    <span>{slot.label}</span>
+    <span>{adLabel}</span>
     <ins
       class="adsbygoogle"
       style="display:block;width:100%;"
@@ -31,6 +33,6 @@ const slot = ADS_CONFIG.slots[position];
     data-ad-placeholder={position}
     aria-hidden="true"
   >
-    <span>Reserved Ad Slot · {slot.id}</span>
+    <span>{adLabel}</span>
   </div>
 )}

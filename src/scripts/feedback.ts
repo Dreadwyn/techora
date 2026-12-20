@@ -8,7 +8,7 @@ export function initFeedback() {
   const buttons = widget.querySelectorAll<HTMLButtonElement>('[data-feedback-vote]');
 
   const showThanks = () => {
-    if (statusEl) statusEl.textContent = 'Thanks for your feedback!';
+    if (statusEl) statusEl.textContent = widget.dataset.thanks || 'Thanks for your feedback!';
     buttons.forEach((b) => {
       b.disabled = true;
     });

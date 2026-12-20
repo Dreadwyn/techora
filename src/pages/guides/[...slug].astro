@@ -2,17 +2,19 @@
 import { getCollection } from 'astro:content';
 import ArticleLayout from '@layouts/ArticleLayout.astro';
 import { calculateReadingTime } from '@utils/reading-time';
+import { guideAlternates } from '@utils/urls';
 import { SETTINGS } from '@data/settings';
 
 export async function getStaticPaths() {
-  const guides = await getCollection('guides', ({ data }) => data.status === 'published');
+  const everything = await getCollection('guides', ({ data }) => data.status === 'published');
+  const guides = everything.filter((g) => g.data.locale === 'en');
   return guides.map((guide) => ({
     params: { slug: guide.slug },
-    props: { guide, allGuides: guides },
+    props: { guide, allGuides: guides, alternates: guideAlternates(guide, everything) },
   }));
 }
 
-const { guide, allGuides } = Astro.props;
+const { guide, allGuides, alternates } = Astro.props;
 const { Content, headings } = await guide.render();
 const readingTime = calculateReadingTime(guide.body);
 
@@ -32,6 +34,6 @@ const related = [...explicit, ...sameCat]
     readingTime: calculateReadingTime(g!.body),
   }));
 ---
-<ArticleLayout guide={guide} headings={headings} readingTime={readingTime} related={related}>
+<ArticleLayout guide={guide} headings={headings} readingTime={readingTime} related={related} alternates={alternates}>
   <Content />
 </ArticleLayout>
