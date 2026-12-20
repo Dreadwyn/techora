@@ -2,10 +2,11 @@
 import { HEADER_NAV } from '@data/navigation';
 import { SITE } from '@data/site';
 import MobileMenu from './MobileMenu.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { localizedHref } from '@data/lang';
 
 const currentPath = Astro.url.pathname;
 const isRu = currentPath.startsWith('/ru/');
-const languageHref = isRu ? (currentPath.replace(/^\/ru/, '') || '/') : `/ru${currentPath}`;
 ---
 <header class="site-header">
   <div class="container header-inner">
@@ -17,8 +18,8 @@ const languageHref = isRu ? (currentPath.replace(/^\/ru/, '') || '/') : `/ru${cu
     <nav class="header-nav" aria-label={isRu ? "Основная навигация" : "Main navigation"}>
       {HEADER_NAV.map((item) => (
         <a
-          href={isRu ? `/ru${item.href}` : item.href}
-          aria-current={currentPath.startsWith(isRu ? `/ru${item.href}` : item.href) ? 'page' : undefined}
+          href={localizedHref(item.href, isRu)}
+          aria-current={currentPath.startsWith(localizedHref(item.href, isRu)) ? 'page' : undefined}
         >
           {isRu ? item.labelRu : item.label}
         </a>
@@ -26,7 +27,7 @@ const languageHref = isRu ? (currentPath.replace(/^\/ru/, '') || '/') : `/ru${cu
     </nav>
 
     <div class="header-actions">
-      <a href={languageHref} class="icon-btn" aria-label={isRu ? "Switch to English" : "Переключить на русский"}>{isRu ? "EN" : "RU"}</a>
+      <LanguageSwitcher />
       <a href={isRu ? "/ru/search/" : "/search/"} class="icon-btn" aria-label={isRu ? "Поиск инструкций" : "Search guides (shortcut /)"} title={isRu ? "Поиск" : "Search"}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="11" cy="11" r="7" />

@@ -1,11 +1,16 @@
 ---
 import { HEADER_NAV } from '@data/navigation';
+import { localizedHref, languageLinks } from '@data/lang';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+const { isRu } = languageLinks(Astro.url.pathname);
 ---
-<nav id="mobile-menu" class="mobile-menu" data-mobile-menu aria-label="Mobile navigation">
+<nav id="mobile-menu" class="mobile-menu" data-mobile-menu aria-label={isRu ? 'Мобильная навигация' : 'Mobile navigation'}>
   <ul class="footer-links">
     {HEADER_NAV.map((item) => (
-      <li><a href={item.href}>{item.label}</a></li>
+      <li><a href={localizedHref(item.href, isRu)}>{isRu ? item.labelRu : item.label}</a></li>
     ))}
-    <li><a href="/search/">Search</a></li>
+    <li><a href={isRu ? '/ru/search/' : '/search/'}>{isRu ? 'Поиск' : 'Search'}</a></li>
   </ul>
+  <LanguageSwitcher class="lang-switch-mobile" />
 </nav>

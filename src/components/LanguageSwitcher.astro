@@ -1,0 +1,14 @@
+---
+import { languageLinks } from '@data/lang';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const { isRu, en, ru } = languageLinks(Astro.url.pathname);
+---
+<div class:list={['lang-switch', className]} role="group" aria-label={isRu ? 'Язык' : 'Language'}>
+  <a href={en} hreflang="en" lang="en" aria-current={!isRu ? 'true' : undefined} title="English">EN</a>
+  <a href={ru} hreflang="ru" lang="ru" aria-current={isRu ? 'true' : undefined} title="Русский">RU</a>
+</div>
