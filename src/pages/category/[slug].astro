@@ -23,22 +23,28 @@ const guides = (
   categoryName={category.name}
 >
   {guides.length > 0 ? (
-    <div class="grid-cards">
-      {guides.map((guide) => (
-        <ArticleCard
-          slug={guide.slug}
-          title={guide.data.title}
-          description={guide.data.description}
-          category={guide.data.category}
-          difficulty={guide.data.difficulty}
-          readingTime={calculateReadingTime(guide.body)}
-          updated={guide.data.updated}
-        />
-      ))}
-    </div>
+    <>
+      <div class="subtle tabular" style="font-size:0.8125rem;font-family:var(--font-mono);margin-bottom:var(--space-4);">
+        Showing {guides.length} verified {guides.length === 1 ? 'guide' : 'guides'}
+      </div>
+      <div class="grid-cards">
+        {guides.map((guide) => (
+          <ArticleCard
+            id={guide.data.id}
+            slug={guide.slug}
+            title={guide.data.title}
+            description={guide.data.description}
+            category={guide.data.category}
+            difficulty={guide.data.difficulty}
+            readingTime={calculateReadingTime(guide.body)}
+            updated={guide.data.updated}
+          />
+        ))}
+      </div>
+    </>
   ) : (
     <div class="card">
-      <h2 style="font-size:1.15rem;margin-bottom:0.4rem;">Guides coming soon</h2>
+      <h2 style="font-size:1.125rem;margin-bottom:var(--space-2);">Guides coming soon</h2>
       <p class="muted" style="margin:0;">
         We only publish verified instructions instead of filler pages. Explore our active
         <a href="/category/windows/">Windows guides</a> while this category grows.

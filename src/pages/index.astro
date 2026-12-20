@@ -3,16 +3,25 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import SearchBox from '@components/SearchBox.astro';
 import ArticleCard from '@components/ArticleCard.astro';
-import { CATEGORIES } from '@data/categories';
+import CategoryIcon from '@components/CategoryIcon.astro';
+import { CATEGORIES, getCategoryBySlug } from '@data/categories';
 import { SITE } from '@data/site';
-import { categoryUrl } from '@utils/urls';
+import { categoryUrl, guideUrl } from '@utils/urls';
 import { calculateReadingTime } from '@utils/reading-time';
+import { formatDate } from '@utils/text';
 
 const allGuides = (await getCollection('guides', ({ data }) => data.status === 'published' && data.locale === 'en'))
   .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
 
 const popularGuides = allGuides.filter((g) => g.data.popular).slice(0, 4);
-const latestGuides = allGuides.slice(0, 6);
+const latestGuides = allGuides.slice(0, 8);
+
+const countByCategory = allGuides.reduce<Record<string, number>>((acc, guide) => {
+  acc[guide.data.category] = (acc[guide.data.category] || 0) + 1;
+  return acc;
+}, {});
+
+const featuredDiag = allGuides.find((g) => g.data.id === 'WIN-006') || popularGuides[0] || allGuides[0];
 ---
 <BaseLayout
   title="Techora — Clear Technology Guides & Real Solutions"
@@ -20,12 +29,75 @@ const latestGuides = allGuides.slice(0, 6);
 >
   <section class="hero">
     <div class="container">
-      <span class="hero-eyebrow">{SITE.subtitle}</span>
-      <h1>Clear technology guides. Real solutions.</h1>
-      <p>
-        Practical step-by-step computer instructions, error fixes, and Windows troubleshooting written without unnecessary complexity.
-      </p>
-      <SearchBox />
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <div class="hero-kicker">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="tabular">{allGuides.length} verified guides · Windows 11 23H2 / 24H2</span>
+          </div>
+          <h1>Clear technology guides. Real solutions.</h1>
+          <p class="hero-lead">
+            Step-by-step computer instructions, Windows error fixes, and system diagnostics written without filler or guesswork.
+          </p>
+          <SearchBox />
+          <div class="hero-quick-links">
+            <span>Common fixes:</span>
+            <a href="/guides/windows/fix-windows-update-error-0x80070005/" class="quick-chip">0x80070005</a>
+            <a href="/guides/windows/fix-windows-update-error-0x800f081f/" class="quick-chip">0x800f081f</a>
+            <a href="/guides/windows/fix-high-disk-usage-100-percent-windows/" class="quick-chip">100% disk</a>
+            <a href="/guides/windows/fix-bluetooth-not-working-windows-11/" class="quick-chip">Bluetooth</a>
+            <a href="/guides/windows/fix-taskbar-not-working-windows-11/" class="quick-chip">Taskbar</a>
+          </div>
+        </div>
+
+        {featuredDiag && (
+          <div class="diag-card reveal-delay" aria-label="Example diagnostic guide preview">
+            <div class="diag-card-header">
+              <span>{featuredDiag.data.id} · Windows Update</span>
+              <span style="display:inline-flex;align-items:center;gap:0.35rem;color:var(--secondary);">
+                <span class="status-dot" aria-hidden="true"></span>
+                Verified
+              </span>
+            </div>
+            <div class="diag-card-body">
+              <h2 class="diag-title">{featuredDiag.data.title}</h2>
+              <div class="diag-specs">
+                <div class="diag-spec">
+                  <span class="diag-spec-label">Admin rights</span>
+                  <span class="diag-spec-val">{featuredDiag.data.adminRights ? 'Required' : 'No'}</span>
+                </div>
+                <div class="diag-spec">
+                  <span class="diag-spec-label">Risk level</span>
+                  <span class="diag-spec-val" style="text-transform:capitalize;">{featuredDiag.data.risks || 'low'}</span>
+                </div>
+                <div class="diag-spec">
+                  <span class="diag-spec-label">OS build</span>
+                  <span class="diag-spec-val">Win 11 24H2</span>
+                </div>
+              </div>
+              <div class="diag-terminal">
+                <div class="diag-terminal-bar">
+                  <span>PowerShell (Admin)</span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-code
+                    data-command="DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre><code>DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow</code></pre>
+              </div>
+              <div class="diag-footer">
+                <span class="subtle tabular">{calculateReadingTime(featuredDiag.body)} min read · {featuredDiag.data.difficulty}</span>
+                <a href={guideUrl(featuredDiag.slug)} style="font-weight:500;">Open guide →</a>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   </section>
 
@@ -33,21 +105,40 @@ const latestGuides = allGuides.slice(0, 6);
     <div class="container">
       <div class="section-header">
         <h2>Explore categories</h2>
-        <span class="muted" style="font-size:0.9rem;">Windows is our primary focus</span>
+        <span class="subtle tabular" style="font-size:0.84rem;font-family:var(--font-mono);">
+          {countByCategory.windows || 0} of {allGuides.length} guides in Windows
+        </span>
       </div>
       <div class="grid-categories">
-        {CATEGORIES.map((cat) => (
-          <a
-            href={categoryUrl(cat.slug)}
-            class={`card category-card ${cat.primary ? 'primary' : ''}`}
-          >
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:1.05rem;">{cat.name}</strong>
-              {cat.primary && <span class="badge badge-primary">Primary</span>}
-            </div>
-            <p class="muted" style="font-size:0.9rem;margin:0;">{cat.description}</p>
-          </a>
-        ))}
+        {CATEGORIES.map((cat) => {
+          const count = countByCategory[cat.slug] || 0;
+          return (
+            <a
+              href={categoryUrl(cat.slug)}
+              class={`card category-card ${cat.primary ? 'primary' : ''}`}
+            >
+              <div class="category-card-top">
+                <div class="category-title-wrap">
+                  <span class="category-icon">
+                    <CategoryIcon name={cat.icon} size={16} />
+                  </span>
+                  <strong style="font-size:0.98rem;font-weight:600;">{cat.name}</strong>
+                </div>
+                <span class="category-count">
+                  {count > 0 ? `${count} ${count === 1 ? 'guide' : 'guides'}` : 'Soon'}
+                </span>
+              </div>
+              <p class="muted" style="font-size:0.85rem;margin:0;line-height:1.5;">{cat.description}</p>
+              {cat.primary && (
+                <div class="category-subtags">
+                  {cat.subcategories.map((sub) => (
+                    <span class="subtag">{sub}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -56,11 +147,12 @@ const latestGuides = allGuides.slice(0, 6);
     <div class="container">
       <div class="section-header">
         <h2>Popular guides</h2>
-        <a href="/category/windows/" style="font-size:0.92rem;font-weight:600;">Browse Windows →</a>
+        <a href="/category/windows/" class="section-link">Browse Windows →</a>
       </div>
       <div class="grid-cards">
         {popularGuides.map((guide) => (
           <ArticleCard
+            id={guide.data.id}
             slug={guide.slug}
             title={guide.data.title}
             description={guide.data.description}
@@ -78,34 +170,55 @@ const latestGuides = allGuides.slice(0, 6);
     <div class="container">
       <div class="section-header">
         <h2>Latest publications</h2>
-        <a href="/rss.xml" style="font-size:0.92rem;">RSS Feed</a>
+        <a href="/rss.xml" class="section-link">RSS feed</a>
       </div>
-      <div class="grid-cards">
-        {latestGuides.map((guide) => (
-          <ArticleCard
-            slug={guide.slug}
-            title={guide.data.title}
-            description={guide.data.description}
-            category={guide.data.category}
-            difficulty={guide.data.difficulty}
-            readingTime={calculateReadingTime(guide.body)}
-            updated={guide.data.updated}
-          />
-        ))}
+      <div class="guide-index" role="list" aria-label="Latest troubleshooting guides">
+        {latestGuides.map((guide) => {
+          const cat = getCategoryBySlug(guide.data.category);
+          return (
+            <a href={guideUrl(guide.slug)} class="guide-row" role="listitem">
+              <span class="guide-code">{guide.data.id}</span>
+              <span class="guide-row-title">{guide.data.title}</span>
+              <span class="guide-row-category subtle" style="font-size:0.8125rem;">{cat?.name || guide.data.category}</span>
+              <span class={`badge badge-${guide.data.difficulty}`} style="justify-self:start;">{guide.data.difficulty}</span>
+              <span class="guide-row-meta">{formatDate(guide.data.updated).replace(/,?\s*\d{4}$/, '')}</span>
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <div class="card" style="padding:2rem;background:linear-gradient(135deg,var(--accent-soft),var(--surface) 60%);">
-        <h2 style="margin-bottom:0.5rem;">Editorial standards first</h2>
-        <p class="muted" style="max-width:700px;margin:0 0 1rem;">
-          Every guide leads with a quick answer, discloses whether administrator rights are required, highlights real risks, and cites official vendor documentation. We favor 30 deeply verified instructions over hundreds of shallow pages.
-        </p>
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-          <a href="/editorial-policy/" class="btn-primary">Read editorial policy</a>
-          <a href="/about/" class="btn-outline">About Techora</a>
+      <div class="standards-card">
+        <div>
+          <h2 style="font-size:1.375rem;margin-bottom:var(--space-2);">Editorial standards first</h2>
+          <p class="muted" style="max-width:560px;margin:0 0 var(--space-5);font-size:0.95rem;line-height:1.6;">
+            We favor deeply verified instructions over hundreds of shallow pages. Every troubleshooting article documents exact prerequisites before asking you to run a command.
+          </p>
+          <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+            <a href="/editorial-policy/" class="btn-primary">Read editorial policy</a>
+            <a href="/about/" class="btn-outline">About Techora</a>
+          </div>
+        </div>
+        <div class="standards-points">
+          <div class="standard-item">
+            <strong>Quick answer first</strong>
+            <span>Immediate fix summary above the fold.</span>
+          </div>
+          <div class="standard-item">
+            <strong>Admin transparency</strong>
+            <span>Explicitly notes elevated privileges.</span>
+          </div>
+          <div class="standard-item">
+            <strong>Real risk rating</strong>
+            <span>Flags destructive or registry steps.</span>
+          </div>
+          <div class="standard-item">
+            <strong>Official citations</strong>
+            <span>Links straight to vendor documentation.</span>
+          </div>
         </div>
       </div>
     </div>

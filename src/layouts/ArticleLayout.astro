@@ -67,7 +67,8 @@ const extraSchema = [
       <article class="article-content" data-pagefind-body>
         <Breadcrumbs items={breadcrumbs} />
 
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          {data.id && <span class="subtag">{data.id}</span>}
           <span class="badge badge-primary" data-pagefind-filter="category">{category?.name || data.category}</span>
           <span class={`badge badge-${data.difficulty}`}>{data.difficulty}</span>
           {data.os && <span class="badge">{data.os}</span>}
@@ -77,14 +78,14 @@ const extraSchema = [
 
         <div class="article-meta">
           <span>By <a href="/authors/editorial-team/">{data.author}</a></span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>Updated {formatDate(data.updated)}</span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>{readingTime} min read</span>
           {data.verifiedOsVersion && (
             <>
-              <span>·</span>
-              <span>Verified: {data.verifiedOsVersion}</span>
+              <span aria-hidden="true">·</span>
+              <span style="color:var(--secondary);">Verified: {data.verifiedOsVersion}</span>
             </>
           )}
         </div>
@@ -98,13 +99,28 @@ const extraSchema = [
           </div>
         )}
 
-        {(data.adminRights || data.risks) && (
-          <NoticeBox type={data.risks === 'high' ? 'warning' : 'info'} title="Before you begin">
-            <span style="font-size:0.94rem;">
-              Admin rights required: <strong>{data.adminRights ? 'Yes' : 'No'}</strong> ·
-              Risk level: <strong>{data.risks || 'low'}</strong>
-              {data.expectedResult ? ` · Expected result: ${data.expectedResult}` : ''}
-            </span>
+        {(data.adminRights !== undefined || data.risks || data.expectedResult) && (
+          <div class="preflight-grid" aria-label="Before you begin specifications">
+            <div class="preflight-item">
+              <span class="preflight-label">Administrator rights</span>
+              <span class="preflight-value">{data.adminRights ? 'Required' : 'Not required'}</span>
+            </div>
+            <div class="preflight-item">
+              <span class="preflight-label">Risk level</span>
+              <span class="preflight-value" style={`text-transform:capitalize;color:${data.risks === 'high' ? 'var(--error)' : data.risks === 'medium' ? 'var(--warning)' : 'var(--success)'};`}>
+                {data.risks || 'low'}
+              </span>
+            </div>
+            <div class="preflight-item">
+              <span class="preflight-label">Target OS</span>
+              <span class="preflight-value">{data.verifiedOsVersion || data.os || 'Windows 10/11'}</span>
+            </div>
+          </div>
+        )}
+
+        {data.expectedResult && (
+          <NoticeBox type={data.risks === 'high' ? 'warning' : 'info'} title="Expected result">
+            <span style="font-size:0.92rem;">{data.expectedResult}</span>
           </NoticeBox>
         )}
 
@@ -113,7 +129,7 @@ const extraSchema = [
         <AdSlot position="mid-article" />
 
         {data.faq && data.faq.length > 0 && (
-          <section style="margin-top:2.25rem;">
+          <section style="margin-top:2.5rem;">
             <h2 id="faq">Frequently asked questions</h2>
             {data.faq.map((item: { question: string; answer: string }) => (
               <details class="faq-item">
@@ -126,7 +142,7 @@ const extraSchema = [
 
         {data.sources && data.sources.length > 0 && (
           <section style="margin-top:2rem;">
-            <h2 id="sources">Official sources & references</h2>
+            <h2 id="sources">Official sources and references</h2>
             <ul>
               {data.sources.map((src: { label: string; url: string }) => (
                 <li>

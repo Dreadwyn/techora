@@ -1,6 +1,7 @@
 ---
 import { CATEGORIES } from '@data/categories';
 import { categoryUrl } from '@utils/urls';
+import CategoryIcon from './CategoryIcon.astro';
 
 interface Props {
   activeCategory?: string;
@@ -10,7 +11,7 @@ const { activeCategory } = Astro.props;
 ---
 <aside class="sidebar-left" aria-label="Categories navigation">
   <div class="toc-box">
-    <strong style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Categories</strong>
+    <strong class="toc-heading">Categories</strong>
     <ul class="toc-list">
       {CATEGORIES.map((cat) => (
         <li>
@@ -18,7 +19,10 @@ const { activeCategory } = Astro.props;
             href={categoryUrl(cat.slug)}
             class={activeCategory === cat.slug ? 'active' : undefined}
           >
-            {cat.name}
+            <span style="display:inline-flex;align-items:center;gap:0.5rem;">
+              <CategoryIcon name={cat.icon} size={14} />
+              <span>{cat.name}</span>
+            </span>
           </a>
         </li>
       ))}
