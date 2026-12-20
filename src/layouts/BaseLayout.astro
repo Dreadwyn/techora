@@ -36,6 +36,7 @@ const {
   extraSchema = [],
 } = Astro.props;
 
+const isRu = Astro.url.pathname.startsWith('/ru/');
 const siteUrl = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const meta = buildMeta({
   site: siteUrl,
@@ -52,7 +53,7 @@ const meta = buildMeta({
 const schemas = [organizationSchema(siteUrl), websiteSchema(siteUrl), ...extraSchema];
 ---
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang={isRu ? "ru" : "en"} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -97,7 +98,7 @@ const schemas = [organizationSchema(siteUrl), websiteSchema(siteUrl), ...extraSc
     ))}
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link">{isRu ? "Перейти к содержимому" : "Skip to content"}</a>
     <Header />
     <main id="main-content">
       <slot />

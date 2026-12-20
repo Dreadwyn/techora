@@ -22,7 +22,7 @@ const cat = getCategoryBySlug(category);
   <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
     <span style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:var(--text-secondary);">
       {cat && <CategoryIcon name={cat.icon} size={14} />}
-      <span>{cat?.name || category}</span>
+      <span>{Astro.url.pathname.startsWith("/ru/") ? (cat?.nameRu || category) : (cat?.name || category)}</span>
     </span>
     <div style="display:inline-flex;align-items:center;gap:0.5rem;">
       {id && <span class="guide-code">{id}</span>}
@@ -30,11 +30,11 @@ const cat = getCategoryBySlug(category);
     </div>
   </div>
   <h3 style="font-size:1.03rem;line-height:1.3;margin:0;">
-    <a href={guideUrl(slug)} style="color:var(--text);">{title}</a>
+    <a href={slug.startsWith("ru/") ? `/ru/guides/${slug.slice(3)}/` : guideUrl(slug)} style="color:var(--text);">{title}</a>
   </h3>
   <p class="muted" style="font-size:0.875rem;line-height:1.5;margin:0;flex:1;">{description}</p>
   <div class="subtle tabular" style="font-size:0.78rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding-top:0.25rem;border-top:1px solid var(--hairline);">
-    <span>Updated {formatDate(updated)}</span>
-    <span>{readingTime} min read</span>
+    <span>{Astro.url.pathname.startsWith("/ru/") ? "Обновлено" : "Updated"} {formatDate(updated)}</span>
+    <span>{readingTime} {Astro.url.pathname.startsWith("/ru/") ? "мин. чтения" : "min read"}</span>
   </div>
 </article>
